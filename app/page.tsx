@@ -1,78 +1,157 @@
-import { BookOpen, Play, Star, Clock, Users, Award, ChevronRight, Zap } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { BookOpen, Play, Star, Clock, Users, Award, ChevronRight, Zap, GraduationCap, Search, CheckCircle } from 'lucide-react'
+
+interface Course {
+  id: number
+  title: string
+  instructor: string
+  level: string
+  duration: string
+  students: number
+  rating: number
+  price: number
+  image: string
+  progress: number
+  enrolled: boolean
+}
 
 export default function LearnAppPage() {
-  const courses = [
-    { id: 1, title: 'Mastering Portrait Photography', instructor: 'Alex Chen', level: 'Intermediate', duration: '8h 30m', students: 12847, rating: 4.9, price: 79, emoji: '🎭', progress: 65 },
-    { id: 2, title: 'Landscape Photography Complete Guide', instructor: 'Sarah Kim', level: 'Beginner', duration: '12h', students: 28930, rating: 4.8, price: 89, emoji: '🏔️', progress: 30 },
-    { id: 3, title: 'Wedding Photography Business', instructor: 'Marco Silva', level: 'Advanced', duration: '15h 45m', students: 6523, rating: 5.0, price: 129, emoji: '💍', progress: 0 },
-    { id: 4, title: 'Adobe Lightroom Masterclass', instructor: 'Yuki Tanaka', level: 'All Levels', duration: '10h 20m', students: 45290, rating: 4.7, price: 59, emoji: '🎨', progress: 0 },
-  ]
+  const [courses, setCourses] = useState<Course[]>([
+    { id: 1, title: 'Mastering Portrait Photography', instructor: 'Alex Chen', level: 'Intermediate', duration: '8h 30m', students: 12847, rating: 4.9, price: 79, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=80', progress: 65, enrolled: true },
+    { id: 2, title: 'Landscape Photography Complete Guide', instructor: 'Sarah Kim', level: 'Beginner', duration: '12h', students: 28930, rating: 4.8, price: 89, image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80', progress: 30, enrolled: true },
+    { id: 3, title: 'Wedding Photography Business Masterclass', instructor: 'Marco Silva', level: 'Advanced', duration: '15h 45m', students: 6523, rating: 5.0, price: 129, image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&auto=format&fit=crop&q=80', progress: 0, enrolled: false },
+    { id: 4, title: 'Adobe Lightroom Post-Processing Bundle', instructor: 'Yuki Tanaka', level: 'All Levels', duration: '10h 20m', students: 45290, rating: 4.7, price: 59, image: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=600&auto=format&fit=crop&q=80', progress: 0, enrolled: false },
+  ])
 
-  const myProgress = courses.filter(c => c.progress > 0)
+  const [activeTab, setActiveTab] = useState('All')
+
+  const handleEnroll = (id: number) => {
+    setCourses(prev => prev.map(c => {
+      if (c.id === id) {
+        return {
+          ...c,
+          enrolled: true,
+          progress: 5 // Start with a tiny progress
+        }
+      }
+      return c
+    }))
+    alert("Successfully enrolled in the course!")
+  }
+
+  const enrolledCount = courses.filter(c => c.enrolled).length
+  const completedCount = courses.filter(c => c.progress === 100).length
+  const totalHours = courses.filter(c => c.enrolled).reduce((acc, curr) => acc + (curr.progress > 0 ? 5 : 0), 24)
+
+  const filteredCourses = courses.filter(c => {
+    if (activeTab === 'All') return true
+    if (activeTab === 'My Courses') return c.enrolled
+    return c.level === activeTab
+  })
 
   return (
-    <div className="min-h-screen bg-[#F2F2F7] dark:bg-[#000000]">
-      <header className="bg-white dark:bg-[#1C1C1E] shadow-sm p-4 sticky top-0 z-10">
+    <div className="min-h-screen bg-[#F2F2F7] dark:bg-[#000000] text-gray-900 dark:text-gray-100 transition-colors duration-300">
+      {/* Header */}
+      <header className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-md shadow-sm p-4 sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#FF6B35] flex items-center justify-center">
-              <BookOpen className="text-white" size={20} />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#FF6B35] to-[#FF2D55] flex items-center justify-center shadow-lg shadow-orange-500/20">
+              <GraduationCap className="text-white animate-pulse" size={24} />
             </div>
-            <h1 className="text-xl font-bold text-[#000000] dark:text-[#FFFFFF]">PhotoLearn</h1>
+            <div>
+              <h1 className="text-2xl font-black tracking-tight text-[#000000] dark:text-[#FFFFFF]">PhotoLearn</h1>
+              <p className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Photography Academy</p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
-            <button className="text-[#FF6B35] text-sm font-medium">My Courses</button>
-            <div className="w-8 h-8 rounded-full bg-[#FF6B35] flex items-center justify-center text-white text-sm font-bold">A</div>
+            <button 
+              onClick={() => setActiveTab(activeTab === 'My Courses' ? 'All' : 'My Courses')}
+              className="text-[#FF6B35] hover:underline text-sm font-semibold"
+            >
+              {activeTab === 'My Courses' ? 'Browse Catalog' : 'My Courses'}
+            </button>
+            <div className="w-8 h-8 rounded-full bg-[#FF6B35] flex items-center justify-center text-white text-sm font-bold shadow-md shadow-orange-500/20">
+              A
+            </div>
           </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto p-4 space-y-6">
-        <section className="bg-gradient-to-br from-[#FF6B35] to-[#FF2D55] rounded-2xl p-6 text-white">
-          <div className="flex items-center gap-2 mb-2"><Zap size={18} className="fill-white" /><span className="text-sm font-medium">Continue Learning</span></div>
-          <h2 className="text-2xl font-bold mb-1">Mastering Portrait Photography</h2>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="h-2 flex-1 bg-white/30 rounded-full overflow-hidden">
-              <div className="h-full bg-white rounded-full" style={{width: '65%'}}></div>
+        {/* Continuing lesson Banner */}
+        <section className="bg-gradient-to-br from-[#FF6B35] to-[#FF2D55] rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm w-fit">
+              <Zap size={14} className="fill-white" /> Continue Learning
             </div>
-            <span className="text-sm font-medium">65%</span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Mastering Portrait Photography</h2>
+            <div className="flex items-center gap-4 max-w-md">
+              <div className="h-2 flex-1 bg-white/30 rounded-full overflow-hidden">
+                <div className="h-full bg-white rounded-full" style={{width: '65%'}}></div>
+              </div>
+              <span className="text-sm font-bold">65%</span>
+            </div>
+            <button className="bg-white text-[#FF6B35] font-bold px-6 py-3 rounded-xl flex items-center gap-2 hover:bg-gray-50 active:scale-95 transition-all shadow-md shadow-orange-950/20">
+              <Play size={16} className="fill-[#FF6B35]" /> Continue Lesson 7
+            </button>
           </div>
-          <button className="bg-white text-[#FF6B35] font-bold px-5 py-2 rounded-xl flex items-center gap-2 hover:bg-gray-50 transition-colors">
-            <Play size={16} className="fill-[#FF6B35]" /> Continue Lesson 7
-          </button>
+          <div className="absolute right-0 bottom-0 top-0 opacity-10 flex items-center pr-10 pointer-events-none">
+            <GraduationCap size={200} />
+          </div>
         </section>
 
+        {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Hours Learned', value: '24h', icon: <Clock size={20} />, color: 'text-[#FF6B35]' },
-            { label: 'Courses Enrolled', value: '3', icon: <BookOpen size={20} />, color: 'text-[#007AFF]' },
-            { label: 'Certificates', value: '1', icon: <Award size={20} />, color: 'text-[#34C759]' },
+            { label: 'Hours Learned', value: `${totalHours}h`, icon: <Clock size={20} />, color: 'text-[#FF6B35]', bg: 'bg-orange-50 dark:bg-orange-950/20' },
+            { label: 'Courses Enrolled', value: `${enrolledCount}`, icon: <BookOpen size={20} />, color: 'text-[#007AFF]', bg: 'bg-blue-50 dark:bg-blue-950/20' },
+            { label: 'Certificates Won', value: `${completedCount}`, icon: <Award size={20} />, color: 'text-[#34C759]', bg: 'bg-green-50 dark:bg-green-950/20' },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-sm p-4 text-center">
+            <div key={stat.label} className="bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-sm p-4 text-center border border-gray-100 dark:border-gray-800/80">
               <div className={`flex justify-center mb-2 ${stat.color}`}>{stat.icon}</div>
-              <div className={`text-xl font-bold ${stat.color}`}>{stat.value}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</div>
+              <div className={`text-2xl font-black ${stat.color}`}>{stat.value}</div>
+              <div className="text-[10px] font-bold text-gray-400 uppercase mt-1">{stat.label}</div>
             </div>
           ))}
         </div>
 
-        {myProgress.length > 0 && (
-          <section className="bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-sm p-6">
+        {/* Categories / Filter tabs */}
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {['All', 'Beginner', 'Intermediate', 'Advanced', 'My Courses'].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`flex-shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
+                activeTab === tab 
+                  ? 'bg-[#FF6B35] text-white shadow-md shadow-orange-500/20' 
+                  : 'bg-white dark:bg-[#1C1C1E] text-gray-500 hover:text-white'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* In Progress Courses */}
+        {courses.filter(c => c.enrolled && c.progress < 100).length > 0 && activeTab !== 'Beginner' && activeTab !== 'Advanced' && (
+          <section className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800/80">
             <h3 className="text-lg font-bold mb-4 text-[#000000] dark:text-[#FFFFFF]">In Progress</h3>
             <div className="space-y-4">
-              {myProgress.map((course) => (
-                <div key={course.id} className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-2xl">{course.emoji}</div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-sm text-[#000000] dark:text-[#FFFFFF]">{course.title}</h4>
-                    <div className="flex items-center gap-2 mt-1">
-                      <div className="h-1.5 flex-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+              {courses.filter(c => c.enrolled && c.progress < 100).map((course) => (
+                <div key={course.id} className="flex items-center gap-4 bg-gray-50 dark:bg-gray-850 p-4 rounded-2xl">
+                  <img src={course.image} alt={course.title} className="w-14 h-14 object-cover rounded-xl shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-extrabold text-sm text-[#000000] dark:text-[#FFFFFF] truncate">{course.title}</h4>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="h-2 flex-1 bg-gray-200 dark:bg-gray-750 rounded-full overflow-hidden">
                         <div className="h-full bg-[#FF6B35] rounded-full" style={{width: `${course.progress}%`}}></div>
                       </div>
-                      <span className="text-xs text-gray-500">{course.progress}%</span>
+                      <span className="text-xs font-bold text-gray-500 shrink-0">{course.progress}%</span>
                     </div>
                   </div>
-                  <button className="p-2 bg-[#FF6B35] rounded-xl text-white hover:bg-[#FF4500] transition-colors">
+                  <button className="p-3 bg-[#FF6B35] rounded-xl text-white hover:bg-[#FF4500] transition-colors shrink-0 shadow-md shadow-orange-500/10">
                     <Play size={16} className="fill-white" />
                   </button>
                 </div>
@@ -81,33 +160,78 @@ export default function LearnAppPage() {
           </section>
         )}
 
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-bold text-[#000000] dark:text-[#FFFFFF]">Popular Courses</h3>
-          <button className="text-[#FF6B35] text-sm font-medium flex items-center gap-1">View All <ChevronRight size={16} /></button>
-        </div>
+        {/* Popular / Filtered Courses Grid */}
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-xl font-bold text-[#000000] dark:text-[#FFFFFF]">Explore Academy Courses</h3>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-white dark:bg-[#1C1C1E] px-3 py-1.5 rounded-full border border-gray-100 dark:border-gray-800">
+              Showing {filteredCourses.length} courses
+            </span>
+          </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          {courses.map((course) => (
-            <div key={course.id} className="bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition-all">
-              <div className="h-32 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center text-6xl">{course.emoji}</div>
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${course.level === 'Beginner' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : course.level === 'Advanced' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>{course.level}</span>
-                  <div className="flex items-center gap-1"><Star size={12} className="text-amber-400 fill-amber-400" /><span className="text-xs text-gray-500">{course.rating}</span></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredCourses.map((course) => (
+              <div 
+                key={course.id} 
+                className="bg-white dark:bg-[#1C1C1E] rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800/80 group flex flex-col justify-between"
+              >
+                {/* Course Banner */}
+                <div className="relative h-44 w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+                  <img src={course.image} alt={course.title} className="object-cover w-full h-full group-hover:scale-102 transition-transform duration-500" />
+                  <span className={`absolute top-4 left-4 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                    course.level === 'Beginner' 
+                      ? 'bg-green-500 text-white' 
+                      : course.level === 'Advanced' 
+                        ? 'bg-red-500 text-white' 
+                        : 'bg-blue-500 text-white'
+                  }`}>
+                    {course.level}
+                  </span>
+                  <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-md text-amber-400 font-bold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm">
+                    <Star size={12} className="fill-current" />
+                    <span>{course.rating}</span>
+                  </div>
                 </div>
-                <h4 className="font-semibold text-[#000000] dark:text-[#FFFFFF] mb-1">{course.title}</h4>
-                <p className="text-sm text-gray-500 mb-3">by {course.instructor}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-400 mb-4">
-                  <span className="flex items-center gap-1"><Clock size={12} />{course.duration}</span>
-                  <span className="flex items-center gap-1"><Users size={12} />{course.students.toLocaleString()}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#000000] dark:text-[#FFFFFF]">${course.price}</span>
-                  <button className="bg-[#FF6B35] text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-[#FF4500] transition-colors">Enroll Now</button>
+
+                {/* Course Info */}
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div>
+                    <h4 className="font-extrabold text-base text-[#000000] dark:text-[#FFFFFF] leading-snug group-hover:text-[#FF6B35] transition-colors duration-300">
+                      {course.title}
+                    </h4>
+                    <p className="text-xs text-gray-500 mt-1">Instructor: {course.instructor}</p>
+                    
+                    <div className="flex items-center gap-4 text-xs font-semibold text-gray-400 mt-3 pt-3 border-t border-gray-100 dark:border-gray-850">
+                      <div className="flex items-center gap-1">
+                        <Clock size={12} />
+                        <span>{course.duration}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Users size={12} />
+                        <span>{course.students.toLocaleString()} students</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800/80">
+                    <span className="text-xl font-black text-[#000000] dark:text-[#FFFFFF]">${course.price}</span>
+                    {course.enrolled ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF6B35] bg-orange-50 dark:bg-orange-950/20 px-3 py-2 rounded-xl">
+                        <CheckCircle size={14} /> Enrolled
+                      </span>
+                    ) : (
+                      <button 
+                        onClick={() => handleEnroll(course.id)}
+                        className="bg-[#FF6B35] hover:bg-[#FF4500] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-orange-500/10 active:scale-95"
+                      >
+                        Enroll Now
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </main>
     </div>
