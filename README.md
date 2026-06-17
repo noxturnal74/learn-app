@@ -1,4 +1,4 @@
-# ?? Learn App
+# ? Learn App
 Educational platform for photography courses and tutorials.
 
 ## Features
